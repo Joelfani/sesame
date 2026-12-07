@@ -279,9 +279,7 @@ const getDemandeDetails = async () => {
                 date: formatDate(item.date),
                 type_nom: infoType.nom || '',
                 taux_label: estAccident ? infoType.taux_accident : infoType.taux_normal,
-                pourcentage: estAccident
-                    ? `${infoType.pourcentage_accident ?? ''}%`
-                    : `${infoType.pourcentage_normal ?? ''}%`
+                pourcentage: item.pourcentage + " %"
             }
         })
     } catch (error) {

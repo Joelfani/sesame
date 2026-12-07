@@ -143,7 +143,7 @@ const exportToExcel = async (filteredRows = []) => {
                 item.taux === 'accident' ? 'Accident' :
                 item.taux === 'normal' ? 'Normal' :
                 (item.taux || '-')
-
+            console.log('niveau', item.niv_val)
             return {
                 'N° d\'enregistrement': item.id_obj,
                 'Date de la demande': obj?.date ? formatDate(obj.date) : '-',
@@ -157,7 +157,8 @@ const exportToExcel = async (filteredRows = []) => {
                 'Cachet et signature du médecin prescripteur': item.cachet || '-',
                 'Coût (ar)': item.cout ?? '-',
                 'Taux de remboursement': tauxLabel,
-                'Montant à rembourser (ar)': item.montant ?? '-'
+                'Montant à rembourser (ar)': item.montant ?? '-',
+                'Statut de la demande': getStatutLabel(item.niv_val)
             }
         })
 

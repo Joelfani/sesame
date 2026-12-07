@@ -13,6 +13,7 @@
         :show-mini-nav="true"
         link-selected="/suivi/odm"
         base-link="suivi"
+        :view-d-r-f-m-s="userStore.finance || userStore.cg || userStore.cheque || userStore.dpr || userStore.rh ? true : false"
         @export="exportToExcel"
     />
 </template>
@@ -26,7 +27,7 @@ const supabase = useSupabaseClient()
 const userStore = useUserStore()
 
 const loading = ref(true)
-const liste_demande = ref([])
+const liste_demande = ref([]) 
 
 const columns = [
     { key: 'id', label: 'N° d\'enregistrement' },
@@ -91,7 +92,8 @@ const getDemande = async () => {
             userStore.type_compte == 1 ||
             userStore.finance ||
             userStore.cg ||
-            userStore.cheque
+            userStore.cheque ||
+            userStore.rh
 
         if (!isSpecial) {
             query = query.eq('id_sup', userStore.id)

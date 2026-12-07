@@ -36,7 +36,6 @@
                 <h6>Statut : <strong>{{ statutLabel }}</strong></h6>
             </div>
 
-            <!-- Boutons d'action (uniquement si niveau RH) -->
             <div v-if="dataObj.niv_val === niveauDRFMS.rh" class="d-flex gap-2">
                 <button
                     class="btn btn-outline-success"
@@ -87,7 +86,6 @@
             </Table>
         </div>
 
-        <!-- Alert -->
         <Alert
             v-if="alert.show"
             :message="alert.message"
@@ -100,8 +98,10 @@
             <div class="row g-3">
                 <!-- Type de soins -->
                 <div class="col-md-6">
-                    <label class="form-label fw-bold">Type de soins <span class="text-danger">*</span></label>
-                    <select v-model="editForm.type" class="form-select" @change="onTypeOrTauxChange">
+                    <label class="form-label fw-bold">
+                        Type de soins <span class="text-danger">*</span>
+                    </label>
+                    <select v-model="editForm.type" class="form-select">
                         <option value="">-- Sélectionner --</option>
                         <option
                             v-for="t in typesSoins"
@@ -113,10 +113,12 @@
                     </select>
                 </div>
 
-                <!-- Taux appliqué -->
+                <!-- Taux appliqué (normal / accident) -->
                 <div class="col-md-6">
-                    <label class="form-label fw-bold">Taux appliqué <span class="text-danger">*</span></label>
-                    <select v-model="editForm.taux" class="form-select" @change="onTypeOrTauxChange">
+                    <label class="form-label fw-bold">
+                        Taux appliqué <span class="text-danger">*</span>
+                    </label>
+                    <select v-model="editForm.taux" class="form-select">
                         <option value="normal">Normal</option>
                         <option value="accident">Accident de travail</option>
                     </select>
@@ -142,36 +144,47 @@
 
                 <!-- Coût -->
                 <div class="col-md-4">
-                    <label class="form-label fw-bold">Coût (Ar) <span class="text-danger">*</span></label>
+                    <label class="form-label fw-bold">
+                        Coût (Ar) <span class="text-danger">*</span>
+                    </label>
                     <input
                         type="number"
                         v-model.number="editForm.cout"
                         class="form-control"
                         min="0"
                         step="1"
-                        @input="calculerMontant"
                     >
                 </div>
 
-                <!-- Pourcentage (auto) -->
+                <!-- Pourcentage (éditable, stocké en base) -->
                 <div class="col-md-4">
-                    <label class="form-label fw-bold">Pourcentage remboursé</label>
-                    <input
-                        type="text"
-                        :value="editForm.pourcentage ? editForm.pourcentage + ' %' : ''"
-                        class="form-control"
-                        disabled
-                    >
+                    <label class="form-label fw-bold">
+                        Pourcentage remboursé <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-group">
+                        <input
+                            type="number"
+                            v-model.number="editForm.pourcentage"
+                            class="form-control"
+                            min="0"
+                            max="100"
+                            step="1"
+                        >
+                        <span class="input-group-text" style="height: 33px;">%</span>
+                    </div>
                 </div>
 
-                <!-- Montant à rembourser (auto) -->
+                <!-- Montant à rembourser (éditable, stocké en base) -->
                 <div class="col-md-4">
-                    <label class="form-label fw-bold">Montant à rembourser (Ar)</label>
+                    <label class="form-label fw-bold">
+                        Montant à rembourser (Ar) <span class="text-danger">*</span>
+                    </label>
                     <input
-                        type="text"
-                        :value="editForm.montant ? formatNumber(editForm.montant) : ''"
+                        type="number"
+                        v-model.number="editForm.montant"
                         class="form-control"
-                        
+                        min="0"
+                        step="1"
                     >
                 </div>
             </div>
@@ -301,12 +314,10 @@
 import { TeteDRFMS, niveauDRFMS } from '~/assets/js/CommonVariable.js'
 import { exportExcel } from '~/assets/js/export.js'
 
-// Services
 const supabase = useSupabaseClient()
 const userStore = useUserStore()
 const route = useRoute()
 
-// State
 const loading = ref(true)
 const loadingAction = ref(false)
 const demande_details = ref([])
@@ -318,7 +329,6 @@ const selectedImputation = ref('')
 const motifRejet = ref('')
 const itemToDelete = ref(null)
 
-// Formulaire d'édition
 const editForm = ref({
     id: null,
     type: '',
@@ -330,6 +340,7 @@ const editForm = ref({
     pourcentage: null,
     montant: null
 })
+
 const dataBeforeEdit = ref({
     id: null,
     type: '',
@@ -342,10 +353,8 @@ const dataBeforeEdit = ref({
     montant: null
 })
 
-// Colonnes
 const columns = TeteDRFMS
 
-// Alert
 const alert = ref({
     show: false,
     message: '',
@@ -360,7 +369,6 @@ const showAlert = (message, title, type) => {
     }, 5000)
 }
 
-// Libellé du statut
 const statutLabel = computed(() => {
     switch (dataObj.value.niv_val) {
         case niveauDRFMS.erg: return 'En attente d\'envoi (document requis)'
@@ -375,7 +383,6 @@ const statutLabel = computed(() => {
     }
 })
 
-// ====================== HELPER FERMETURE MODAL ======================
 const closeModal = (modalId) => {
     const modal = document.getElementById(modalId)
     if (modal) {
@@ -384,7 +391,6 @@ const closeModal = (modalId) => {
     }
 }
 
-// ====================== FORMATAGE ======================
 const formatNumber = (val) => {
     if (val === null || val === undefined) return ''
     return new Intl.NumberFormat('fr-FR').format(val)
@@ -422,23 +428,39 @@ const getDemandeDetails = async () => {
 
         const { data, error } = await supabase
             .from('ses_items_drfms')
-            .select('*, type_soins:type(nom, taux_normal, taux_accident, pourcentage_normal, pourcentage_accident)')
+            .select(`
+                *,
+                type_soins:type (
+                    nom,
+                    taux_normal,
+                    taux_accident
+                )
+            `)
             .eq('id_obj', route.params.id)
             .order('id', { ascending: true })
 
         if (error) throw error
 
-        demande_details.value = data.map(item => {
+        demande_details.value = (data || []).map(item => {
             const infoType = item.type_soins || {}
             const estAccident = item.taux === 'accident'
+
+            // Garder la date brute pour l'édition
+            const dateOriginal = item.date || null
+
             return {
                 ...item,
+                date_original: dateOriginal,
                 date: formatDate(item.date),
                 type_nom: infoType.nom || '',
-                taux_label: estAccident ? infoType.taux_accident : infoType.taux_normal,
-                pourcentage: estAccident
-                    ? `${infoType.pourcentage_accident ?? ''}%`
-                    : `${infoType.pourcentage_normal ?? ''}%`
+                taux_label: estAccident
+                    ? (infoType.taux_accident || 'Accident')
+                    : (infoType.taux_normal || 'Normal'),
+                // pourcentage affiché = valeur stockée en base
+                pourcentage_display: item.pourcentage != null && item.pourcentage !== ''
+                    ? `${item.pourcentage} %`
+                    : '',
+                // on conserve aussi le nombre brut dans item.pourcentage
             }
         })
     } catch (error) {
@@ -475,7 +497,7 @@ const listImputation = async () => {
 
         if (error) throw error
 
-        imputation.value = data.map(imp => ({
+        imputation.value = (data || []).map(imp => ({
             label: imp.nom,
             value: imp.id
         }))
@@ -494,69 +516,29 @@ const resetRefusModal = () => {
 
 // ====================== ÉDITION ITEM ======================
 const openEditModal = (item) => {
-    // On récupère les données brutes (pas formatées)
-    editForm.value = {
+    // Valeurs stockées en base (pas de recalcul depuis le type de soins)
+    let dateValue = item.date_original || item.date || ''
+
+    // Si la date est au format dd/mm/yyyy, reconvertir en YYYY-MM-DD pour l'input date
+    if (dateValue && String(dateValue).includes('/')) {
+        const [day, month, year] = String(dateValue).split('/')
+        dateValue = `${year}-${month}-${day}`
+    }
+
+    const form = {
         id: item.id,
         type: item.type || '',
         raison: item.raison || '',
-        date: item.date_original || item.date || '', // on garde le format YYYY-MM-DD si possible
+        date: dateValue,
         cachet: item.cachet || '',
         cout: item.cout ?? null,
         taux: item.taux || 'normal',
-        pourcentage: null,
-        montant: item.montant ?? null
+        pourcentage: item.pourcentage != null ? Number(item.pourcentage) : null,
+        montant: item.montant != null ? Number(item.montant) : null
     }
 
-    dataBeforeEdit.value = {
-        id: item.id,
-        type: item.type || '',
-        raison: item.raison || '',
-        date: item.date_original || item.date || '', 
-        cachet: item.cachet || '',
-        cout: item.cout ?? null,
-        taux: item.taux || 'normal',
-        pourcentage: null,
-        montant: item.montant ?? null
-    }
-
-    // Si la date est au format dd/mm/yyyy, on la reconvertit
-    if (editForm.value.date && editForm.value.date.includes('/')) {
-        const [day, month, year] = editForm.value.date.split('/')
-        editForm.value.date = `${year}-${month}-${day}`
-    }
-
-    // Calcul initial du pourcentage + montant
-    onTypeOrTauxChange()
-}
-
-const onTypeOrTauxChange = () => {
-    const typeId = editForm.value.type
-    const taux = editForm.value.taux
-
-    if (!typeId || !taux) {
-        editForm.value.pourcentage = null
-        calculerMontant()
-        return
-    }
-
-    const type = typesSoins.value.find(t => t.id == typeId)
-    if (!type) {
-        editForm.value.pourcentage = null
-        calculerMontant()
-        return
-    }
-
-    editForm.value.pourcentage = taux === 'accident'
-        ? type.pourcentage_accident
-        : type.pourcentage_normal
-
-    calculerMontant()
-}
-
-const calculerMontant = () => {
-    const cout = Number(editForm.value.cout) || 0
-    const pourcentage = Number(editForm.value.pourcentage) || 0
-    editForm.value.montant = Math.round((cout * pourcentage) / 100)
+    editForm.value = { ...form }
+    dataBeforeEdit.value = { ...form }
 }
 
 const saveEditItem = async () => {
@@ -564,8 +546,24 @@ const saveEditItem = async () => {
         showAlert('Veuillez sélectionner un type de soins', 'Oops', 'danger')
         return
     }
-    if (editForm.value.cout === null || editForm.value.cout === '' || editForm.value.cout < 0) {
+    if (editForm.value.cout === null || editForm.value.cout === '' || Number(editForm.value.cout) < 0) {
         showAlert('Veuillez saisir un coût valide', 'Oops', 'danger')
+        return
+    }
+    if (
+        editForm.value.pourcentage === null ||
+        editForm.value.pourcentage === '' ||
+        Number(editForm.value.pourcentage) < 0
+    ) {
+        showAlert('Veuillez saisir un pourcentage valide', 'Oops', 'danger')
+        return
+    }
+    if (
+        editForm.value.montant === null ||
+        editForm.value.montant === '' ||
+        Number(editForm.value.montant) < 0
+    ) {
+        showAlert('Veuillez saisir un montant valide', 'Oops', 'danger')
         return
     }
 
@@ -578,6 +576,7 @@ const saveEditItem = async () => {
             cachet: editForm.value.cachet || null,
             cout: editForm.value.cout,
             taux: editForm.value.taux,
+            pourcentage: editForm.value.pourcentage,
             montant: editForm.value.montant
         }
 
@@ -588,8 +587,7 @@ const saveEditItem = async () => {
 
         if (error) throw error
 
-        // Historique
-            //Ancien valeur
+        // Historique — anciennes valeurs (y compris pourcentage)
         const ancienTexte = [
             `type: ${dataBeforeEdit.value?.type ?? ''}`,
             `raison: ${dataBeforeEdit.value?.raison ?? ''}`,
@@ -597,8 +595,10 @@ const saveEditItem = async () => {
             `cachet: ${dataBeforeEdit.value?.cachet ?? ''}`,
             `cout: ${dataBeforeEdit.value?.cout ?? ''}`,
             `taux: ${dataBeforeEdit.value?.taux ?? ''}`,
+            `pourcentage: ${dataBeforeEdit.value?.pourcentage ?? ''}`,
             `montant: ${dataBeforeEdit.value?.montant ?? ''}`
         ].join(', ')
+
         await supabase
             .from('ses_histo2')
             .insert({
@@ -610,10 +610,10 @@ const saveEditItem = async () => {
                 type: 'edit',
                 ancien_valeur: ancienTexte
             })
-        closeModal('modalEdition')
-        await getDemandeDetails() // recharge pour avoir les bons libellés
-        showAlert('Élément modifié avec succès', 'Succès', 'success')
 
+        closeModal('modalEdition')
+        await getDemandeDetails()
+        showAlert('Élément modifié avec succès', 'Succès', 'success')
     } catch (error) {
         console.error('Erreur lors de la modification:', error)
         showAlert('Erreur lors de la modification', 'Oups!', 'danger')
@@ -698,7 +698,6 @@ const validerDRFMS = async () => {
         closeModal('modalValidation')
         dataObj.value.niv_val = nextLevel
         showAlert('DRFMS validée avec succès par le RH', 'Succès', 'success')
-
     } catch (error) {
         console.error('Erreur validation RH:', error)
         showAlert('Erreur lors de la validation', 'Oups!', 'danger')
@@ -733,14 +732,13 @@ const refuserDRFMS = async () => {
                 id_obj: route.params.id,
                 action: `Refus RH de la DRFMS n°${route.params.id} - Motif: ${motifRejet.value.trim()}`,
                 niv_val: niveauDRFMS.refuse,
-                type:'rejeter',
+                type: 'rejeter',
                 cat_proc: 'drfms'
             })
 
         closeModal('modalRefus')
         dataObj.value.niv_val = niveauDRFMS.refuse
         showAlert('DRFMS refusée par le RH', 'Information', 'warning')
-
     } catch (error) {
         console.error('Erreur refus RH:', error)
         showAlert('Erreur lors du refus', 'Oups!', 'danger')
@@ -783,7 +781,6 @@ const confirmSuppressionItem = async () => {
         closeModal('modalSuppression')
         itemToDelete.value = null
         showAlert('Item supprimé avec succès', 'Succès', 'success')
-
     } catch (error) {
         console.error('Erreur lors de la suppression de l\'item:', error)
         showAlert('Erreur lors de la suppression de l\'item', 'Oups!', 'danger')
@@ -806,21 +803,19 @@ const exportToExcel = async () => {
             'Date': item.date || '',
             'Type de soin': item.type_nom || '',
             'Taux': item.taux_label || '',
-            'Pourcentage': item.pourcentage || '',
+            'Pourcentage': item.pourcentage != null ? `${item.pourcentage} %` : '',
             'Montant': item.montant || '',
             'Observation': item.observation || ''
         }))
 
         const nameExcel = `Details_DRFMS_RH_Num_${route.params.id}`
         await exportExcel(exportData, nameExcel)
-
     } catch (error) {
         console.error('Erreur export Excel:', error)
         showAlert('Erreur lors de l\'exportation vers Excel.', 'Oops', 'danger')
     }
 }
 
-// ====================== LIFECYCLE ======================
 onMounted(() => {
     getDemandeDetails()
     listImputation()

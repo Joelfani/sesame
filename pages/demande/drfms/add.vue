@@ -153,11 +153,13 @@ const recalculerMontant = (row) => {
     const selectedType = type.value.find(t => t.value === row.type);// Trouver le type sélectionné dans la liste des types
     if (!selectedType || !row.taux || !row.cout) {
         row.montant = 0;
+        row.pourcentage = null
         return;
     }
 
     const pourcentage = row.taux === 'normal' ? selectedType.pourcentage_normal : selectedType.pourcentage_accident;
-
+    
+    row.pourcentage = pourcentage
     row.montant = parseNumber(row.cout) * pourcentage / 100;
 };
 
@@ -207,12 +209,27 @@ const sendTableData = async () => {
 
         //Préparation des items avec id_obj
         const insertData = tableData.map(item => {
-            const { total, ...rest } = item;
+            const { total, ...rest } = item
+
+            // S’assurer que pourcentage est bien renseigné depuis le type de soins
+            const selectedType = type.value.find(t => t.value === rest.type)
+            let pourcentage = rest.pourcentage
+            if (
+                (pourcentage === undefined || pourcentage === null || pourcentage === '') &&
+                selectedType &&
+                rest.taux
+            ) {
+                pourcentage = rest.taux === 'normal'
+                    ? selectedType.pourcentage_normal
+                    : selectedType.pourcentage_accident
+            }
+
             return {
-                id_obj: insertedId, // on lie les items à la demande
-                ...rest
-            };
-        });
+                id_obj: insertedId,
+                ...rest,
+                pourcentage: pourcentage ?? null
+            }
+        })
 
         // Insertion des items
         const { error: insertItemError } = await supabase

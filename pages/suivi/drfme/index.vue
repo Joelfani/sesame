@@ -13,6 +13,7 @@
         :show-mini-nav="true"
         link-selected="/suivi/drfme"
         base-link="suivi"
+        :view-d-r-f-m-s="userStore.finance || userStore.cg || userStore.cheque || userStore.dpr || userStore.rh ? true : false"
         @export="exportToExcel"
     />
 </template>
