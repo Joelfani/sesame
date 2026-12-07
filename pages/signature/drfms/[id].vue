@@ -353,17 +353,12 @@ const getDemandeValidee = async () => {
         if (itemsError) throw itemsError
 
         lignes.value = (items || []).map(item => {
-            const pct =
-                item.pourcentage ??
-                (item.taux === 'accident'
-                    ? item.type_soins?.pourcentage_accident
-                    : item.type_soins?.pourcentage_normal)
 
             return {
                 ...item,
                 type_nom: item.type_soins?.nom || item.type || '',
                 date_soins: item.date ? formatDate(item.date) : '',
-                pourcentage: pct
+                pourcentage: item.pourcentage ?? null
             }
         })
 

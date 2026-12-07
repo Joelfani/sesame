@@ -131,10 +131,6 @@ const getDemandeDetails = async () => {
         if (error) throw error
 
         demande_details.value = (data || []).map((item, index) => {
-            const pct =
-                item.taux === 'accident'
-                    ? item.type_soins?.pourcentage_accident
-                    : item.type_soins?.pourcentage_normal
 
             return {
                 ...item,
@@ -145,7 +141,9 @@ const getDemandeDetails = async () => {
                     item.taux === 'accident' ? 'Accident' :
                     item.taux === 'normal' ? 'Normal' :
                     (item.taux || '-'),
-                pourcentage: item.pourcentage ?? pct ?? '-',
+                pourcentage: item.pourcentage != null && item.pourcentage !== ''
+            ? `${item.pourcentage} %`
+            : '-',
             }
         })
     } catch (error) {
