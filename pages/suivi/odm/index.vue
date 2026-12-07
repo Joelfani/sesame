@@ -49,7 +49,8 @@ const canExport = computed(() =>
     userStore.type_compte === 1 ||
     userStore.finance ||
     userStore.cg ||
-    userStore.cheque
+    userStore.cheque ||
+    userStore.rh
 )
 
 const formatDate = (dateString) => {
@@ -132,7 +133,7 @@ const exportToExcel = async (filteredRows = []) => {
                 *,
                 users: id_user ( full_name, service )
             `)
-            .in('id_obj', ids)
+            .in('id', ids)
             .eq('cat_proc', 'odm')
             .order('id', { ascending: true })
 

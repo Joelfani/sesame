@@ -155,16 +155,19 @@ const exportToExcel = async (filteredRows = []) => {
         if (!ids.length) {
             return
         }
-
-        const  { data, error } = await supabase
+        let query = supabase
             .from('ses_demItems')
-            .select(`*, fournisseur2(nom), ses_demandeObj(date, nom,id_user(full_name, service))`)
+            .select(`*, fournisseur2(nom), ses_demandeObj(date, nom,id_user(full_name, service), id_sup)`)
             .in('id_obj', ids)
             .order('id', { ascending: true })
 
-            if (error) throw error;
+        if(!canExport.value){
+            query = query.eq('id_sup', userStore.id)
+        }
+        const  { data, error } = await query
 
-            console.log('dataExport',data);
+        if (error) throw error;
+
             
         const exportData = data.map(item => ({
             'N° d\'Enregistrement': item.id_obj,

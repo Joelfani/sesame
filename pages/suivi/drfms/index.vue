@@ -128,7 +128,8 @@ const exportToExcel = async (filteredRows = []) => {
                     date,
                     cat_pers,
                     pers_soin,
-                    id_user ( full_name, service )
+                    id_user ( full_name, service ),
+                    niv_val
                 )
             `)
             .in('id_obj', ids)
@@ -139,11 +140,7 @@ const exportToExcel = async (filteredRows = []) => {
 
         const exportData = (data || []).map(item => {
             const obj = item.ses_obj
-            const tauxLabel =
-                item.taux === 'accident' ? 'Accident' :
-                item.taux === 'normal' ? 'Normal' :
-                (item.taux || '-')
-            console.log('niveau', item.niv_val)
+            console.log('niveau', obj?.niv_val)
             return {
                 'N° d\'enregistrement': item.id_obj,
                 'Date de la demande': obj?.date ? formatDate(obj.date) : '-',
@@ -156,9 +153,11 @@ const exportToExcel = async (filteredRows = []) => {
                 'Date de soins': item.date ? formatDate(item.date) : '-',
                 'Cachet et signature du médecin prescripteur': item.cachet || '-',
                 'Coût (ar)': item.cout ?? '-',
-                'Taux de remboursement': tauxLabel,
+                'Taux de remboursement': item.pourcentage != null && item.pourcentage !== ''
+            ? `${item.pourcentage} %`
+            : '-',
                 'Montant à rembourser (ar)': item.montant ?? '-',
-                'Statut de la demande': getStatutLabel(item.niv_val)
+                'Statut de la demande': getStatutLabel(obj?.niv_val)
             }
         })
 
