@@ -335,7 +335,7 @@ const formData = ref({
     full_name: '',
     name_user: '',
     email: '',
-    tel: '',
+    tel: null,
     fonction: '',
     genre: '',
     sup: '',
@@ -594,7 +594,7 @@ const saveChanges = async () => {
         const updateData = {
             full_name: formData.value.full_name,
             name_user: formData.value.name_user,
-            tel: formData.value.tel,
+            tel: formData.value.tel ? formData.value.tel : null,
             resp: formData.value.resp,
             sup: formData.value.sup,
             avatar: selectedAvatar.value,
