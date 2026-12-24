@@ -314,12 +314,12 @@ const getDemandeValidee = async () => {
             }
         })
 
-        // Adapter selon la façon dont tu stockes niv_val dans l'historique
+        
         validateurs.value = {
-            superieur: map[niveauBourse.superieur] || map[niveauBourse.finance] || null,
-            finance: map[niveauBourse.finance] || map[niveauBourse.cg] || null,
-            cg: map[niveauBourse.cg] || map[niveauBourse.dpr] || null,
-            dpr: map[niveauBourse.dpr] || map[niveauBourse.cheque] || map[niveauBourse.valide] || null
+            superieur: map[niveauBourse.superieur + 1] || null,
+            finance: map[niveauBourse.finance + 1] || null,
+            cg: map[niveauBourse.cg + 1] || null,
+            dpr: map[niveauBourse.dpr + 1] || null
         }
     } catch (error) {
         console.error(error)
